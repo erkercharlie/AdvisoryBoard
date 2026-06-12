@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Council — Your Digital Board of Advisors</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+    :root {
+      --ink: #202a26;
+      --muted: #68746e;
+      --cream: #f4efe5;
+      --paper: #fffdf8;
+      --sage: #285f50;
+      --sage-dark: #17483d;
+      --gold: #c79343;
+      --line: rgba(32, 42, 38, .12);
+      --shadow: 0 20px 60px rgba(36, 47, 42, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(199, 147, 67, .13), transparent 23%),
+        linear-gradient(145deg, #f7f2e8 0%, #ebe8de 100%);
+      font-family: "DM Sans", sans-serif;
+      min-height: 100vh;
+    }
+
+    button, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(1480px, 100%);
+      height: 100vh;
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      overflow: hidden;
+    }
+
+    .main {
+      min-width: 0;
+      height: 100vh;
+      padding: 26px 34px 30px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--sage);
+      border-radius: 50%;
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+
+    .brand-name {
+      font-family: "Playfair Display", serif;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .status {
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--sage);
+      background: rgba(255, 253, 248, .65);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #4c9f70;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(76, 159, 112, .12);
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 33px auto 2px;
+      text-align: center;
+      position: relative;
+      z-index: 3;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 7px 0 10px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(34px, 4vw, 58px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -.03em;
+    }
+
+    h1 em { color: var(--sage); }
+
+    .intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .boardroom {
+      min-height: 480px;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      margin-top: -12px;
+    }
+
+    .window {
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      width: min(74%, 740px);
+      height: 185px;
+      transform: translateX(-50%);
+      border: 8px solid rgba(255,255,255,.6);
+      border-radius: 160px 160px 18px 18px;
+      background:
+        linear-gradient(90deg, transparent 49.6%, rgba(255,255,255,.6) 50%, transparent 50.4%),
+        linear-gradient(180deg, #c9ddd5 0%, #e7e1cf 78%, #a8bca7 79%, #879b82 100%);
+      box-shadow: inset 0 -18px 30px rgba(56, 83, 68, .12);
+      opacity: .66;
+    }
+
+    .plant {
+      position: absolute;
+      top: 185px;
+      width: 76px;
+      height: 140px;
+      opacity: .55;
+    }
+
+    .plant.left { left: 3%; transform: rotate(-7deg); }
+    .plant.right { right: 3%; transform: scaleX(-1) rotate(-7deg); }
+    .plant::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 18px;
+      width: 45px;
+      height: 47px;
+      background: #aa7c52;
+      clip-path: polygon(8% 0, 92% 0, 78% 100%, 22% 100%);
+    }
+    .plant::after {
+      content: "❧";
+      position: absolute;
+      inset: 0;
+      color: #356b55;
+      font-family: Georgia, serif;
+      font-size: 120px;
+      line-height: 1;
+      transform: rotate(-18deg);
+    }
+
+    .advisor {
+      position: absolute;
+      top: 150px;
+      width: 150px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      transition: transform .25s ease, filter .25s ease;
+      z-index: 3;
+    }
+
+    .advisor:hover { transform: translateY(-7px); }
+    .advisor.active { transform: translateY(-9px); filter: drop-shadow(0 12px 14px rgba(31,78,64,.2)); }
+    .advisor:nth-of-type(1) { left: 5%; }
+    .advisor:nth-of-type(2) { left: 29%; top: 128px; }
+    .advisor:nth-of-type(3) { right: 29%; top: 128px; }
+    .advisor:nth-of-type(4) { right: 5%; }
+
+    .portrait {
+      width: 100px;
+      height: 116px;
+      margin: auto;
+      position: relative;
+    }
+
+    .chair {
+      position: absolute;
+      left: 5px;
+      bottom: -15px;
+      width: 90px;
+      height: 78px;
+      background: var(--sage-dark);
+      border-radius: 45px 45px 10px 10px;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.08);
+    }
+
+    .body {
+      position: absolute;
+      left: 14px;
+      bottom: -4px;
+      width: 72px;
+      height: 58px;
+      background: var(--suit, #35413d);
+      border-radius: 36px 36px 6px 6px;
+      z-index: 2;
+    }
+
+    .shirt {
+      position: absolute;
+      top: 0;
+      left: 27px;
+      width: 18px;
+      height: 28px;
+      background: var(--shirt, #edf0e9);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    .neck {
+      position: absolute;
+      left: 43px;
+      top: 49px;
+      width: 16px;
+      height: 24px;
+      background: var(--skin, #d9a77f);
+      z-index: 3;
+    }
+
+    .head {
+      position: absolute;
+      left: 28px;
+      top: 8px;
+      width: 48px;
+      height: 58px;
+      background: var(--skin, #d9a77f);
+      border-radius: 46% 48% 48% 45%;
+      z-index: 4;
+      box-shadow: inset -5px -4px 0 rgba(96, 54, 35, .07);
+    }
+
+    .hair {
+      position: absolute;
+      left: 25px;
+      top: 2px;
+      width: 55px;
+      height: 30px;
+      background: var(--hair, #49372d);
+      border-radius: 46% 54% 25% 20%;
+      z-index: 5;
+      transform: rotate(-2deg);
+    }
+
+    .hair::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 14px;
+      width: 8px;
+      height: 30px;
+      background: inherit;
+      border-radius: 0 0 9px 9px;
+    }
+
+    .face {
+      position: absolute;
+      left: 36px;
+      top: 31px;
+      width: 31px;
+      height: 20px;
+      z-index: 6;
+    }
+
+    .face::before {
+      content: "•  •";
+      position: absolute;
+      top: -8px;
+      left: 3px;
+      color: #46362e;
+      font-size: 12px;
+      letter-spacing: 5px;
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      bottom: 0;
+      width: 12px;
+      height: 5px;
+      border-bottom: 2px solid #754a3c;
+      border-radius: 50%;
+    }
+
+    .glasses::before, .glasses::after {
+      content: "";
+      position: absolute;
+      top: 21px;
+      width: 17px;
+      height: 11px;
+      border: 2px solid #3f4845;
+      border-radius: 50%;
+      z-index: 7;
+    }
+    .glasses::before { left: 31px; }
+    .glasses::after { left: 52px; }
+
+    .beard {
+      position: absolute;
+      left: 31px;
+      top: 45px;
+      width: 42px;
+      height: 29px;
+      background: var(--hair);
+      border-radius: 10px 10px 22px 22px;
+      z-index: 5;
+      opacity: .9;
+    }
+
+    .advisor-name {
+      width: max-content;
+      max-width: 150px;
+      margin: 13px auto 0;
+      padding: 7px 11px;
+      color: var(--paper);
+      background: rgba(31,72,61,.94);
+      border-radius: 8px;
+      font-family: "Playfair Display", serif;
+      font-size: 15px;
+      box-shadow: 0 5px 15px rgba(27,58,50,.18);
+    }
+
+    .advisor-role {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .active .advisor-name {
+      color: #fff;
+      background: var(--gold);
+    }
+
+    .table {
+      position: absolute;
+      left: 50%;
+      bottom: -145px;
+      width: 84%;
+      height: 310px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at center 5%, rgba(255,255,255,.14), transparent 40%),
+        linear-gradient(155deg, #885b35, #54321e);
+      border: 7px solid #3e2618;
+      box-shadow: inset 0 6px 0 #a9784d, 0 25px 45px rgba(57,36,21,.25);
+      z-index: 2;
+    }
+
+    .table::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(245,203,141,.22);
+      border-radius: 50%;
+    }
+
+    .table-mark {
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,235,199,.48);
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      letter-spacing: .22em;
+    }
+
+    .prompt-card {
+      position: relative;
+      z-index: 5;
+      width: min(760px, 92%);
+      margin: -15px auto 0;
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: rgba(255,253,248,.95);
+      border: 1px solid rgba(35,52,46,.12);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .prompt-wrap { flex: 1; padding: 4px 8px; }
+    .prompt-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      color: var(--sage);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    textarea {
+      width: 100%;
+      height: 46px;
+      padding: 4px 0;
+      resize: none;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    textarea::placeholder { color: #9ca49f; }
+
+    .ask {
+      min-width: 148px;
+      height: 48px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--sage);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .ask:hover { background: var(--sage-dark); transform: translateY(-1px); }
+    .ask:disabled { opacity: .55; cursor: wait; }
+
+    .hint {
+      margin-top: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .sidebar {
+      height: 100vh;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255,253,248,.78);
+      border-left: 1px solid var(--line);
+      box-shadow: -12px 0 35px rgba(44,56,50,.05);
+      backdrop-filter: blur(18px);
+    }
+
+    .side-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .thread-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-thread {
+      padding: 5px 8px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-thread:hover { color: var(--ink); background: white; }
+
+    .side-title {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+    }
+
+    .count {
+      color: var(--sage);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .selected-card {
+      margin-top: 20px;
+      padding: 18px;
+      background: var(--sage);
+      border-radius: 16px;
+      color: white;
+      box-shadow: 0 15px 30px rgba(29,83,68,.18);
+      transition: background .25s;
+    }
+
+    .selected-label {
+      color: rgba(255,255,255,.65);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .selected-name {
+      margin-top: 6px;
+      font-family: "Playfair Display", serif;
+      font-size: 25px;
+    }
+
+    .selected-focus {
+      margin-top: 5px;
+      color: rgba(255,255,255,.76);
+      font-size: 12px;
+    }
+
+    .mode-row {
+      margin: 18px 0;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #ebe9e1;
+      border-radius: 10px;
+    }
+
+    .mode {
+      padding: 8px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode.active {
+      color: var(--ink);
+      background: var(--paper);
+      box-shadow: 0 2px 8px rgba(33,44,39,.08);
+    }
+
+    .conversation {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #c6c8c1 transparent;
+    }
+
+    .empty {
+      height: 100%;
+      min-height: 310px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: auto auto 12px;
+      display: grid;
+      place-items: center;
+      color: var(--sage);
+      background: #e7eee9;
+      border-radius: 50%;
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+    }
+
+    .empty strong { display: block; color: var(--ink); font-size: 13px; }
+    .empty span { display: block; max-width: 230px; margin-top: 5px; font-size: 11px; line-height: 1.5; }
+
+    .message { margin-bottom: 15px; animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+    .message-meta {
+      margin: 0 0 5px 4px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .bubble {
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .message.user .bubble {
+      margin-left: 30px;
+      background: #e7eee9;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.advisor-response .bubble {
+      background: white;
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.advisor-response.is-clickable .bubble {
+      position: relative;
+      padding-bottom: 30px;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+
+    .message.advisor-response.is-clickable .bubble:hover,
+    .message.advisor-response.is-clickable .bubble:focus {
+      border-color: rgba(40, 95, 80, .4);
+      box-shadow: 0 8px 22px rgba(40, 95, 80, .1);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .continue-agent {
+      position: absolute;
+      right: 12px;
+      bottom: 9px;
+      color: var(--sage);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .response-name {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--sage);
+      font-family: "Playfair Display", serif;
+      font-size: 14px;
+    }
+
+    .response-read {
+      display: block;
+      margin-bottom: 9px;
+    }
+
+    .response-plan {
+      margin: 8px 0 0;
+      padding: 10px 12px 10px 28px;
+      background: #f4f6f2;
+      border-radius: 9px;
+    }
+
+    .response-plan li { margin: 0 0 5px; }
+    .response-plan li:last-child { margin-bottom: 0; }
+
+    .response-question {
+      display: block;
+      margin-top: 9px;
+      color: var(--sage);
+      font-weight: 700;
+    }
+
+    .typing { display: flex; gap: 4px; padding: 5px 0; }
+    .typing i {
+      width: 6px;
+      height: 6px;
+      background: #8b958f;
+      border-radius: 50%;
+      animation: blink 1s infinite alternate;
+    }
+    .typing i:nth-child(2) { animation-delay: .2s; }
+    .typing i:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { to { opacity: .2; transform: translateY(-3px); } }
+
+    .disclaimer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: #8a938e;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .board-badge {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      color: white;
+      background: linear-gradient(135deg, #1d5144, #98713c);
+      border-radius: 16px;
+    }
+
+    .board-badge.show { display: block; }
+    .board-badge .selected-name { font-size: 21px; }
+
+    @media (max-width: 1050px) {
+      .app { height: auto; min-height: 100vh; grid-template-columns: 1fr; overflow: visible; }
+      .sidebar { height: auto; min-height: 720px; border-left: 0; border-top: 1px solid var(--line); }
+      .conversation { max-height: 480px; }
+      .main { height: auto; min-height: 820px; overflow: visible; }
+    }
+
+    @media (max-width: 720px) {
+      .main { padding: 20px 14px 24px; min-height: 780px; }
+      .status { display: none; }
+      .intro { margin-top: 28px; }
+      .boardroom { min-height: 450px; margin-top: 0; }
+      .window { top: 65px; width: 90%; }
+      .advisor { width: 100px; transform: scale(.82); }
+      .advisor:hover, .advisor.active { transform: scale(.82) translateY(-6px); }
+      .advisor:nth-of-type(1) { left: -2%; }
+      .advisor:nth-of-type(2) { left: 22%; }
+      .advisor:nth-of-type(3) { right: 22%; }
+      .advisor:nth-of-type(4) { right: -2%; }
+      .advisor-name { font-size: 12px; }
+      .table { width: 108%; }
+      .prompt-card { width: 100%; }
+      .ask { min-width: 108px; padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="main">
+      <header>
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <div class="brand-name">Council</div>
+            <div class="brand-sub">Digital Board of Advisors</div>
+          </div>
+        </div>
+        <div class="status"><span class="status-dot"></span> Boardroom ready</div>
+      </header>
+
+      <section class="intro">
+        <div class="eyebrow">The board is in session</div>
+        <h1>What’s on your <em>mind?</em></h1>
+        <p>Select an advisor, frame your decision, and get a fresh perspective.</p>
+      </section>
+
+      <section class="boardroom" aria-label="Cartoon boardroom">
+        <div class="window"></div>
+        <div class="plant left"></div>
+        <div class="plant right"></div>
+
+        <button class="advisor active" data-id="peterson" aria-label="Select Jordan Peterson">
+          <div class="portrait" style="--skin:#d5a17f;--hair:#66574f;--suit:#343c3a;--shirt:#d8e2dc">
+            <div class="chair"></div><div class="body"><div class="shirt"></div></div>
+            <div class="neck"></div><div class="head"></div><div class="hair"></div>
+            <div class="beard"></div><div class="face"></div>
+          </div>
+          <div class="advisor-name">Jordan Peterson</div>
+          <div class="advisor-role">Responsibility</div>
+        </button>
+
+        <button class="advisor" data-id="sinek" aria-label="Select Simon Sinek">
+          <div class="portrait" style="--skin:#c98f68;--hair:#4c352b;--suit:#50615a;--shirt:#eee9dc">
+            <div class="chair"></div><div class="body"><div class="shirt"></div></div>
+            <div class="neck"></div><div class="head"></div><div class="hair" style="height:25px;border-radius:60% 45% 20% 20%"></div>
+            <div class="face"></div>
+          </div>
+          <div class="advisor-name">Simon Sinek</div>
+          <div class="advisor-role">Purpose</div>
+        </button>
+
+        <button class="advisor" data-id="housel" aria-label="Select Morgan Housel">
+          <div class="portrait" style="--skin:#e0ae87;--hair:#8a735f;--suit:#3e4b47;--shirt:#f2eee4">
+            <div class="chair"></div><div class="body"><div class="shirt"></div></div>
+            <div class="neck"></div><div class="head"></div><div class="hair" style="height:21px;top:5px;background:#765d4b"></div>
+            <div class="face"></div>
+          </div>
+          <div class="advisor-name">Morgan Housel</div>
+          <div class="advisor-role">Behavior</div>
+        </button>
+
+        <button class="advisor" data-id="munger" aria-label="Select Charlie Munger">
+          <div class="portrait" style="--skin:#deb18c;--hair:#d6d0c3;--suit:#4a504e;--shirt:#e4e7df">
+            <div class="chair"></div><div class="body"><div class="shirt"></div></div>
+            <div class="neck"></div><div class="head" style="width:52px;left:26px"></div>
+            <div class="hair" style="height:18px;top:4px;background:#d4d0c7"></div>
+            <div class="face"></div><div class="glasses"></div>
+          </div>
+          <div class="advisor-name">Charlie Munger</div>
+          <div class="advisor-role">Mental models</div>
+        </button>
+
+        <div class="table"><div class="table-mark">COUNCIL</div></div>
+      </section>
+
+      <form class="prompt-card" id="questionForm">
+        <div class="prompt-wrap">
+          <label class="prompt-label" for="question"><span>✦</span> <span id="promptLabel">Your question</span></label>
+          <textarea id="question" maxlength="500" placeholder="I’m considering leaving my job to start a company..."></textarea>
+        </div>
+        <button class="ask" id="askButton" type="submit">Ask Jordan →</button>
+      </form>
+      <div class="hint">Tip: Press <strong>Ctrl + Enter</strong> to ask · Click any advisor to change seats</div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="side-top">
+        <div class="side-title">Session notes</div>
+        <div class="thread-tools">
+          <button class="clear-thread" id="clearThread" type="button">Clear thread</button>
+          <div class="count" id="responseCount">0 responses</div>
+        </div>
+      </div>
+
+      <div class="selected-card" id="selectedCard">
+        <div class="selected-label">Now consulting</div>
+        <div class="selected-name" id="selectedName">Jordan Peterson</div>
+        <div class="selected-focus" id="selectedFocus">Responsibility · Order · Long-term meaning</div>
+      </div>
+
+      <div class="board-badge" id="boardBadge">
+        <div class="selected-label">Full board mode</div>
+        <div class="selected-name">Four lenses. One decision.</div>
+        <div class="selected-focus">Each advisor will respond to your next question.</div>
+      </div>
+
+      <div class="mode-row">
+        <button class="mode active" data-mode="single">One advisor</button>
+        <button class="mode" data-mode="board">Convene board</button>
+      </div>
+
+      <div class="conversation" id="conversation">
+        <div class="empty" id="emptyState">
+          <div>
+            <div class="empty-icon">“</div>
+            <strong>Your session begins here</strong>
+            <span>Ask a real decision, not a hypothetical. The sharper the question, the more useful the perspective.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        Educational prototype. Responses are AI-generated interpretations of publicly documented ideas, not the actual individuals, direct quotations, endorsements, or professional advice.
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const advisors = {
+      peterson: {
+        name: "Jordan Peterson",
+        short: "Jordan",
+        focus: "Responsibility · Order · Long-term meaning",
+        color: "#285f50",
+        replies: [
+          q => `Start by separating what you can control from what you merely fear. The central question is not whether the path is comfortable, but whether accepting its burden would make you more capable and more truthful. Define the smallest concrete responsibility you could take on this week, then watch what happens.`,
+          q => `You may be framing this as a choice between safety and ambition. It is also a choice about which set of problems you are willing to carry. Write down the likely cost of action, the likely cost of inaction, and who you become after five years of each. Aim at the future you could respect.`,
+          q => `Before making the decision, put your immediate environment in order: finances, commitments, habits, and promises. Clarity grows when avoidable chaos is reduced. Then choose a meaningful direction and accept that worthwhile progress will demand sacrifice.`
+        ]
+      },
+      sinek: {
+        name: "Simon Sinek",
+        short: "Simon",
+        focus: "Purpose · Leadership · Communication",
+        color: "#33715f",
+        replies: [
+          q => `Begin with why this matters to you and to the people you hope to serve. If the answer is mostly about escaping discomfort, pause. If it is about advancing a cause you can explain simply and honestly, you have the beginnings of a durable direction. People commit to a purpose before they commit to a plan.`,
+          q => `Ask three questions: Who benefits if this works? What do you believe that makes this worth doing? Why are you the person to take the first step? A strong decision should be communicable in a sentence that gives others a reason to care.`,
+          q => `Treat this as an infinite game. The goal is not to win one move; it is to remain healthy enough to keep contributing. Choose the option that strengthens trust, preserves your ability to continue, and moves you closer to a just cause.`
+        ]
+      },
+      housel: {
+        name: "Morgan Housel",
+        short: "Morgan",
+        focus: "Behavior · Wealth · Room for error",
+        color: "#3d6d61",
+        replies: [
+          q => `The spreadsheet matters, but your behavior under stress matters more. Build enough room for error that one bad month cannot force a permanent decision. A plan you can stick with through uncertainty is better than an optimal plan that requires perfect conditions.`,
+          q => `Try viewing this through the lens of reasonable versus rational. The mathematically best choice may not be the one that lets you sleep, stay patient, and avoid panic. Preserve optionality, lower the stakes of being wrong, and give compounding enough time to work.`,
+          q => `Most big outcomes come from a small number of events you cannot forecast. Instead of pretending you know exactly what happens next, ask what decision leaves you resilient across the widest range of outcomes. Independence is often the highest dividend.`
+        ]
+      },
+      munger: {
+        name: "Charlie Munger",
+        short: "Charlie",
+        focus: "Mental models · Incentives · Clear thinking",
+        color: "#53675e",
+        replies: [
+          q => `Invert the problem. Instead of asking how this succeeds, list the ways it could fail spectacularly: bad incentives, fragile economics, poor partners, wishful thinking. Remove the obvious causes of failure first. You do not need brilliance when avoiding stupidity will do.`,
+          q => `Check your incentives and your circle of competence. Are you seeing the situation clearly, or are you being paid emotionally to believe a convenient story? Write down the facts that would prove you wrong. If you cannot do that, you are not analyzing; you are defending.`,
+          q => `Use a checklist: opportunity cost, incentives, base rates, second-order effects, and margin of safety. Then simplify. A good decision should survive contact with elementary arithmetic and common sense. If it requires everything to go right, it is a poor bet.`
+        ]
+      }
+    };
+
+    let selected = "peterson";
+    let mode = "single";
+    const threads = {
+      peterson: [],
+      sinek: [],
+      housel: [],
+      munger: [],
+      board: []
+    };
+
+    const advisorButtons = [...document.querySelectorAll(".advisor")];
+    const modeButtons = [...document.querySelectorAll(".mode")];
+    const form = document.getElementById("questionForm");
+    const question = document.getElementById("question");
+    const askButton = document.getElementById("askButton");
+    const conversation = document.getElementById("conversation");
+    const selectedCard = document.getElementById("selectedCard");
+    const boardBadge = document.getElementById("boardBadge");
+    const responseCount = document.getElementById("responseCount");
+    const promptLabel = document.getElementById("promptLabel");
+    const clearThread = document.getElementById("clearThread");
+
+    function currentThreadKey() {
+      return mode === "board" ? "board" : selected;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[<>&]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+    }
+
+    function threadResponseCount(thread) {
+      return thread.filter(message => message.type === "advisor-response").length;
+    }
+
+    function renderThread() {
+      const thread = threads[currentThreadKey()];
+      conversation.innerHTML = "";
+      if (!thread.length) {
+        conversation.innerHTML = `
+          <div class="empty" id="emptyState">
+            <div>
+              <div class="empty-icon">“</div>
+              <strong>Your session begins here</strong>
+              <span>This thread remembers your discussion. Ask a question, then keep pressing deeper.</span>
+            </div>
+          </div>`;
+        return;
+      }
+      thread.forEach(message => addMessage(
+        message.type,
+        message.content,
+        message.name,
+        false,
+        message.advisorId
+      ));
+      conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function updateThreadUI() {
+      const thread = threads[currentThreadKey()];
+      const count = threadResponseCount(thread);
+      responseCount.textContent = `${count} response${count === 1 ? "" : "s"}`;
+      promptLabel.textContent = thread.length ? "Continue the discussion" : "Your question";
+      question.placeholder = thread.length
+        ? "Ask a follow-up or challenge this perspective..."
+        : "I’m considering leaving my job to start a company...";
+      renderThread();
+    }
+
+    function selectAdvisor(id) {
+      selected = id;
+      mode = "single";
+      advisorButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.id === id));
+      modeButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === "single"));
+      const advisor = advisors[id];
+      document.getElementById("selectedName").textContent = advisor.name;
+      document.getElementById("selectedFocus").textContent = advisor.focus;
+      selectedCard.style.background = advisor.color;
+      selectedCard.style.display = "block";
+      boardBadge.classList.remove("show");
+      askButton.textContent = `Ask ${advisor.short} →`;
+      updateThreadUI();
+    }
+
+    advisorButtons.forEach(btn => btn.addEventListener("click", () => selectAdvisor(btn.dataset.id)));
+
+    modeButtons.forEach(btn => btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      modeButtons.forEach(b => b.classList.toggle("active", b === btn));
+      const boardMode = mode === "board";
+      selectedCard.style.display = boardMode ? "none" : "block";
+      boardBadge.classList.toggle("show", boardMode);
+      advisorButtons.forEach(b => b.classList.toggle("active", boardMode || b.dataset.id === selected));
+      askButton.textContent = boardMode ? "Convene board →" : `Ask ${advisors[selected].short} →`;
+      updateThreadUI();
+    }));
+
+    function addMessage(type, content, name = "", scroll = true, advisorId = "") {
+      document.getElementById("emptyState")?.remove();
+      const message = document.createElement("div");
+      message.className = `message ${type}`;
+      const canContinue = type === "advisor-response" && advisorId;
+      if (canContinue) {
+        message.classList.add("is-clickable");
+        message.dataset.advisorId = advisorId;
+      }
+      message.innerHTML = `
+        <div class="message-meta">${type === "user" ? "You asked" : "Advisor perspective"}</div>
+        <div class="bubble" ${canContinue ? 'role="button" tabindex="0"' : ""}>
+          ${name ? `<strong class="response-name">${name}</strong>` : ""}${content}
+          ${canContinue ? `<span class="continue-agent">Continue with ${advisors[advisorId].short} →</span>` : ""}
+        </div>
+      `;
+      if (canContinue) {
+        const openThread = () => continueWithAdvisor(advisorId, content);
+        const bubble = message.querySelector(".bubble");
+        bubble.addEventListener("click", openThread);
+        bubble.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openThread();
+          }
+        });
+      }
+      conversation.appendChild(message);
+      if (scroll) conversation.scrollTop = conversation.scrollHeight;
+      return message;
+    }
+
+    function addTyping() {
+      return addMessage("advisor-response", '<div class="typing"><i></i><i></i><i></i></div>');
+    }
+
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    function analyzeQuestion(text) {
+      const lower = text.toLowerCase();
+      const topics = {
+        career: ["job", "career", "promotion", "boss", "role", "quit", "resign", "work"],
+        business: ["business", "company", "startup", "client", "customer", "product", "consulting", "launch", "sales"],
+        money: ["money", "salary", "income", "invest", "debt", "save", "budget", "price", "financial"],
+        leadership: ["team", "employee", "hire", "manager", "leadership", "culture", "cofounder", "partner"],
+        relationship: ["relationship", "marriage", "friend", "family", "conflict", "conversation", "trust"],
+        habit: ["habit", "discipline", "routine", "procrastinat", "focus", "motivation", "exercise"],
+        education: ["school", "college", "degree", "course", "learn", "study", "education"]
+      };
+      const scores = Object.entries(topics).map(([topic, words]) => ({
+        topic,
+        score: words.reduce((total, word) => total + (lower.includes(word) ? 1 : 0), 0)
+      })).sort((a, b) => b.score - a.score);
+
+      const timeline = text.match(/\b(?:in|within|over|for)\s+(?:the\s+next\s+)?(\d+\s+(?:day|week|month|year)s?)\b/i)?.[1]
+        || text.match(/\b(this|next)\s+(week|month|quarter|year)\b/i)?.[0]
+        || "";
+      const money = text.match(/(?:\$[\d,.]+|\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:dollars|k|million)\b)/i)?.[0] || "";
+      const isChoice = /\b(should i|which|choose|decide|option|either|or)\b/i.test(text);
+      const isHow = /\bhow (?:do|can|should|would)\b/i.test(text);
+
+      return {
+        topic: scores[0].score ? scores[0].topic : "general",
+        timeline,
+        money,
+        isChoice,
+        isHow,
+        summary: escapeHtml(text.length > 170 ? `${text.slice(0, 167)}...` : text)
+      };
+    }
+
+    function responseMarkup(read, actions, question) {
+      return `
+        <span class="response-read">${read}</span>
+        <strong>Do this next:</strong>
+        <ol class="response-plan">${actions.map(action => `<li>${action}</li>`).join("")}</ol>
+        <span class="response-question">${question}</span>
+      `;
+    }
+
+    function generateSpecificResponse(id, text, thread) {
+      const context = analyzeQuestion(text);
+      const priorQuestions = thread.filter(message => message.type === "user");
+      const isFollowUp = priorQuestions.length > 1;
+      const prior = priorQuestions[priorQuestions.length - 2]?.raw || "";
+      const timePhrase = context.timeline ? ` within ${escapeHtml(context.timeline)}` : " this week";
+      const moneyPhrase = context.money ? ` You named ${escapeHtml(context.money)}, so use that as a hard constraint rather than a vague aspiration.` : "";
+      const followUp = isFollowUp
+        ? `This is a useful refinement of your earlier question about “${escapeHtml(prior)}.” `
+        : "";
+
+      const plans = {
+        peterson: {
+          career: [
+            "Write the exact responsibility you want more of and the responsibility you are trying to escape.",
+            `Take one reversible step${timePhrase}: interview someone in the target role, shadow the work, or complete a real sample project.`,
+            "Set a decision date and define what evidence would justify staying versus leaving."
+          ],
+          business: [
+            "Name the specific person whose problem you intend to solve and the promise you are willing to be accountable for.",
+            `Contact three potential customers${timePhrase} and ask them to describe the cost of that problem in their own words.`,
+            "Choose one deliverable you can complete for a real customer before expanding the idea."
+          ],
+          relationship: [
+            "Write what happened without assigning motive, then write the part for which you are responsible.",
+            "Ask for one uninterrupted conversation and state the problem in a single non-accusatory sentence.",
+            "Agree on one observable behavior each person will change for the next seven days."
+          ],
+          habit: [
+            "Reduce the goal until it is small enough to do even on a bad day.",
+            "Attach it to a fixed cue already in your routine and remove the most obvious source of friction.",
+            "Track completion for seven days; do not evaluate your identity, only whether you kept the appointment."
+          ],
+          general: [
+            "Write the desired outcome in one sentence and identify the responsibility it would require from you.",
+            "Separate controllable facts from feared possibilities.",
+            `Complete the smallest action that produces new evidence${timePhrase}.`
+          ]
+        },
+        sinek: {
+          business: [
+            "Complete this sentence: “We help [specific people] achieve [specific change] because we believe [reason it matters].”",
+            "Test that sentence with five intended customers and record the exact words that make them lean in or disengage.",
+            "Turn the strongest language into one offer with one audience and one clear call to action."
+          ],
+          leadership: [
+            "Ask each person privately what currently makes it hard to do their best work.",
+            "Identify one trust-breaking behavior the leadership team can stop immediately.",
+            "Explain the next decision as purpose, priority, and individual role; then ask people to repeat back what they heard."
+          ],
+          career: [
+            "Write the contribution you want your work to make, independent of title or employer.",
+            "Score your current and proposed paths from 1–10 on purpose, people, growth, and sustainability.",
+            `Have two conversations${timePhrase} with people already living the path you are considering.`
+          ],
+          relationship: [
+            "State the shared outcome before debating the disagreement.",
+            "Ask what the other person needs in order to feel safe enough to be candid.",
+            "End the conversation with one commitment each and a time to revisit it."
+          ],
+          general: [
+            "Identify who is affected by this decision and what meaningful change you want for them.",
+            "Write your reason in plain language without using status, money, or fear as the main justification.",
+            "Tell one trusted person your proposed direction and ask what part feels unclear or unconvincing."
+          ]
+        },
+        housel: {
+          money: [
+            "Calculate the monthly amount required to preserve your basic lifestyle, not your ideal lifestyle.",
+            `Create a downside case using income 30% lower and costs 20% higher than expected.${moneyPhrase}`,
+            "Choose a margin of safety that prevents one surprise from forcing a permanent decision."
+          ],
+          business: [
+            "Estimate runway in months using current cash and conservative expenses.",
+            "Run a small paid test before making a large irreversible commitment.",
+            "Set stop, continue, and accelerate thresholds using customer conversations, revenue, and personal stress."
+          ],
+          career: [
+            "Compare the choices by regret, financial runway, learning, and reversibility rather than salary alone.",
+            "Design a bridge option: reduce hours, secure one client, or build six months of expenses before leaving.",
+            "Write the condition that would make you reverse course without treating that reversal as failure."
+          ],
+          habit: [
+            "Choose a routine you can maintain during your busiest week, not only your most motivated week.",
+            "Track the behavior weekly so one missed day does not trigger abandonment.",
+            "Make the good action easier and the bad action inconvenient before relying on willpower."
+          ],
+          general: [
+            "List the best case, ordinary case, and painful case.",
+            "Make the decision smaller or more reversible wherever possible.",
+            `Define the buffer of time, money, or energy you need before acting${timePhrase}.`
+          ]
+        },
+        munger: {
+          business: [
+            "Write a pre-mortem: assume the idea failed in 12 months and list the five most likely causes.",
+            "Check incentives for the customer, seller, partner, and you; flag where stated goals conflict with actual rewards.",
+            "Find one base rate: what percentage of comparable offers get paying customers, and how quickly?"
+          ],
+          leadership: [
+            "Map who has authority, who has information, and who bears the consequences of the decision.",
+            "Identify the behavior the current incentive system rewards, regardless of what the policy says.",
+            "Change one incentive or feedback loop and measure the behavior for two weeks."
+          ],
+          money: [
+            "Calculate opportunity cost against the best realistic alternative, not against doing nothing.",
+            `Stress-test the decision for a 30% loss, a doubled timeline, and one unexpected expense.${moneyPhrase}`,
+            "Do not proceed unless the remaining margin of safety is acceptable without optimistic assumptions."
+          ],
+          career: [
+            "List what must be true for the move to work and mark which assumptions you have actually verified.",
+            "Ask three people in the field what newcomers consistently underestimate.",
+            "Create a kill criterion: the evidence that would tell you the opportunity is outside your circle of competence."
+          ],
+          general: [
+            "Invert it: list the three easiest ways this decision could produce a bad outcome.",
+            "Check incentives, opportunity cost, base rates, and second-order effects.",
+            "Remove one avoidable failure mode before trying to improve the upside."
+          ]
+        }
+      };
+
+      const advisorPlans = plans[id];
+      const actions = advisorPlans[context.topic] || advisorPlans.general;
+      const reads = {
+        peterson: `${followUp}Your question is about ${context.topic === "general" ? "turning uncertainty into responsibility" : context.topic}. The useful move is to replace abstraction with a responsibility you can test.`,
+        sinek: `${followUp}The decision becomes clearer when you identify who it serves and why the outcome matters beyond immediate relief.`,
+        housel: `${followUp}The hidden issue is not prediction; it is whether your plan remains workable when reality is worse or slower than expected.${moneyPhrase}`,
+        munger: `${followUp}Treat this as an assumption audit. Before optimizing the upside, expose the incentives and obvious failure modes.`
+      };
+      const questions = {
+        peterson: `What responsibility are you avoiding because it would force the decision to become real?`,
+        sinek: `Who specifically benefits if this works, and what changes for them?`,
+        housel: `What amount of room for error would let you stay patient instead of panicking?`,
+        munger: `Which assumption in your question would be most damaging if it were false?`
+      };
+
+      return responseMarkup(reads[id], actions, questions[id]);
+    }
+
+    function understandDecision(text) {
+      const lower = text.toLowerCase();
+      const amountMatch = lower.match(/\$([\d,]+(?:\.\d+)?)/);
+      const amount = amountMatch ? Number(amountMatch[1].replace(/,/g, "")) : 0;
+      const foodWords = ["ice cream", "pizza", "dessert", "coffee", "takeout", "dinner", "lunch", "food", "order"];
+      const smallPurchaseWords = ["buy", "purchase", "order", "subscribe"];
+      const highStakesWords = ["quit", "resign", "marry", "divorce", "move", "mortgage", "invest", "hire", "fire", "launch", "company", "career", "surgery"];
+      const emotionalWords = ["sad", "anxious", "angry", "lonely", "stressed", "overwhelmed", "tired"];
+      const topicGroups = {
+        food: foodWords,
+        career: ["job", "career", "boss", "promotion", "quit", "resign"],
+        business: ["business", "company", "startup", "client", "customer", "product", "launch"],
+        money: ["money", "debt", "invest", "salary", "budget", "save", "financial"],
+        people: ["relationship", "friend", "partner", "family", "team", "employee", "manager", "trust"],
+        health: ["health", "exercise", "sleep", "diet", "doctor", "therapy"],
+        habit: ["habit", "routine", "procrastinat", "focus", "motivation"]
+      };
+      const topic = Object.entries(topicGroups)
+        .map(([name, words]) => ({name, score: words.filter(word => lower.includes(word)).length}))
+        .sort((a, b) => b.score - a.score)[0];
+      const isFood = foodWords.some(word => lower.includes(word));
+      const isPurchase = smallPurchaseWords.some(word => lower.includes(word));
+      const highStakes = highStakesWords.some(word => lower.includes(word)) || amount >= 5000;
+      const lowStakes = !highStakes && (isFood || (isPurchase && amount < 200));
+      const emotion = emotionalWords.find(word => lower.includes(word)) || "";
+      const subjectMatch = text.match(/should i\s+(.+?)(?:\?|$)/i);
+      const subject = escapeHtml((subjectMatch?.[1] || text).replace(/[?.!]+$/, "").trim());
+
+      return {
+        lower,
+        amount,
+        amountText: amountMatch?.[0] || "",
+        topic: topic?.score ? topic.name : "general",
+        scale: lowStakes ? "small" : highStakes ? "large" : "medium",
+        isFood,
+        isPurchase,
+        emotion,
+        subject
+      };
+    }
+
+    function naturalResponse(answer, reasoning, next = "") {
+      return `
+        <span class="response-read"><strong>${answer}</strong> ${reasoning}</span>
+        ${next ? `<span class="response-question">${next}</span>` : ""}
+      `;
+    }
+
+    function generateReasonedResponse(id, text, thread) {
+      const d = understandDecision(text);
+      const history = thread.filter(message => message.type === "user");
+      const isFollowUp = history.length > 1;
+      const earlier = history[history.length - 2]?.raw;
+      const continuation = isFollowUp && earlier
+        ? `Given what you said earlier about “${escapeHtml(earlier)},” `
+        : "";
+
+      if (d.scale === "small" && d.isFood) {
+        const smallFood = {
+          peterson: naturalResponse(
+            "Probably yes.",
+            `${continuation}If you genuinely want ice cream and it does not violate a commitment you deliberately made, order it and enjoy it without turning it into a moral drama. If you are using it to avoid an uncomfortable feeling, notice that honestly first.`,
+            d.emotion ? `Would you still want it if you were not feeling ${d.emotion}?` : ""
+          ),
+          sinek: naturalResponse(
+            "Yes, if it adds a little enjoyment.",
+            `${continuation}This is a tiny decision, so the useful question is simply what is motivating it. A treat you want, especially one shared with someone else, is different from ordering automatically because an app put it in front of you.`,
+            ""
+          ),
+          housel: naturalResponse(
+            "Order it if the cost and calories will not bother you afterward.",
+            `${continuation}Small pleasures have real value. The sensible test is future regret: tomorrow, are you more likely to regret spending a few dollars and eating dessert, or regret denying yourself something you wanted for no meaningful reason?`,
+            ""
+          ),
+          munger: naturalResponse(
+            "Unless you have a health or budget reason not to, yes.",
+            `${continuation}The stakes are too low for elaborate analysis. Check the obvious failure modes: it is not damaging your health goal, straining your budget, or becoming a daily default. If none applies, stop thinking and order it.`,
+            ""
+          )
+        };
+        return smallFood[id];
+      }
+
+      if (d.scale === "small" && d.isPurchase) {
+        const affordable = !d.amount || d.amount < 50;
+        const smallPurchase = {
+          peterson: naturalResponse(
+            affordable ? "You can buy it, but make the choice consciously." : "Pause before buying it.",
+            `${continuation}Ask whether this supports something you intentionally value or merely rewards an impulse. For a small purchase, self-command matters more than optimization.`,
+            ""
+          ),
+          sinek: naturalResponse(
+            affordable ? "Buy it if you know why you want it." : "Wait until the reason is clearer.",
+            `${continuation}A useful purchase should serve an experience, person, or purpose you actually care about. “It was available” is not much of a reason.`,
+            ""
+          ),
+          housel: naturalResponse(
+            affordable ? "This sounds affordable enough not to overthink." : "Give it 24 hours.",
+            `${continuation}${d.amountText ? `At ${escapeHtml(d.amountText)}, ` : ""}compare the enjoyment with the chance of buyer's remorse. The best small spending rule is one you can follow consistently without guilt.`,
+            ""
+          ),
+          munger: naturalResponse(
+            affordable ? "Probably. The opportunity cost appears small." : "Do not buy it until you compare the best alternative use of the money.",
+            `${continuation}Check whether the seller's incentive or artificial urgency is doing your thinking for you. If you would still want it tomorrow at the same price, the signal is cleaner.`,
+            ""
+          )
+        };
+        return smallPurchase[id];
+      }
+
+      const responses = {
+        peterson: {
+          career: naturalResponse(
+            "Do not decide from the urge to escape your current discomfort.",
+            `${continuation}Compare the responsibility offered by each path. The stronger option is usually the one whose burdens you are willing to carry and whose demands would make you more capable, not merely the one that feels relieving today.`,
+            `What specific responsibility would you gain, and what responsibility would you be abandoning?`
+          ),
+          business: naturalResponse(
+            "Make the idea concrete enough that reality can answer you.",
+            `${continuation}Choose one customer, one painful problem, and one promise you are prepared to be accountable for. Then do a small piece of the actual work before making the identity-level decision to become an entrepreneur.`,
+            `What can you deliver to one real customer in the next seven days?`
+          ),
+          people: naturalResponse(
+            "Start with the part of the situation you can honestly own.",
+            `${continuation}Describe what happened without guessing at the other person's motives. Then say what you need, what you are willing to change, and what boundary follows if nothing changes.`,
+            `What fact are you avoiding saying plainly?`
+          ),
+          general: naturalResponse(
+            "Turn the question into a responsibility you can test.",
+            `${continuation}Separate what you know, what you fear, and what action is actually under your control. A small honest action will teach you more than another round of abstract worry.`,
+            `What is the smallest action that would produce real evidence?`
+          )
+        },
+        sinek: {
+          career: naturalResponse(
+            "Choose the path that lets you contribute to people and work you can believe in.",
+            `${continuation}Title and compensation matter, but they rarely sustain commitment by themselves. Look at the cause, the people beside you, and whether the environment lets you do work you are proud to explain.`,
+            `Who benefits from your best work in each option?`
+          ),
+          business: naturalResponse(
+            "First clarify why the customer should care, not why you want to build it.",
+            `${continuation}If you can name the person, the change they need, and the belief behind your approach, you can test the idea honestly. If the pitch begins with your technology rather than their problem, you are starting in the wrong place.`,
+            `Whose life or work becomes meaningfully better if this succeeds?`
+          ),
+          people: naturalResponse(
+            "Begin by restoring enough safety for an honest conversation.",
+            `${continuation}Lead with the shared outcome, listen for what the other person is protecting, and explain your concern without turning it into a verdict on their character.`,
+            `What outcome do both of you still want?`
+          ),
+          general: naturalResponse(
+            "Clarify the human reason behind the decision.",
+            `${continuation}Ask who is affected, what better future you are trying to create, and whether your proposed action communicates that purpose clearly.`,
+            `Who is this decision ultimately for?`
+          )
+        },
+        housel: {
+          career: naturalResponse(
+            "Prefer the option you can live with through a bad year, not just the one with the best upside.",
+            `${continuation}Compare runway, stress, reversibility, and the cost of being wrong. A slightly less exciting plan with room for error can outperform an optimal plan that forces you to panic at the first setback.`,
+            `How many months could you tolerate the worse-than-expected version of this choice?`
+          ),
+          business: naturalResponse(
+            "Test the idea without making survival depend on immediate success.",
+            `${continuation}Demand is uncertain and timelines are usually longer than expected. Preserve cash, keep the first experiment small, and decide in advance what evidence would justify investing more.`,
+            `What is the cheapest paid test that would reveal whether customers truly care?`
+          ),
+          money: naturalResponse(
+            "Make the decision robust to being wrong.",
+            `${continuation}${d.amountText ? `${escapeHtml(d.amountText)} matters less than what it represents relative to your savings and obligations. ` : ""}Use a margin of safety large enough that an ordinary surprise does not force a desperate reaction.`,
+            `What happens if the cost is 30% higher or the payoff takes twice as long?`
+          ),
+          general: naturalResponse(
+            "Choose the version that preserves flexibility and peace of mind.",
+            `${continuation}You do not need a perfect forecast. You need a choice that remains acceptable across several plausible outcomes and that your temperament can actually sustain.`,
+            `Which option leaves you least vulnerable to one bad surprise?`
+          )
+        },
+        munger: {
+          career: naturalResponse(
+            "List the assumptions that must be true, then try to disprove them.",
+            `${continuation}Look at base rates, incentives, and opportunity cost. Talk to people already doing the work and ask what outsiders misunderstand. Do not confuse enthusiasm with evidence or prestige with fit.`,
+            `Which assumption would kill the decision if it proved false?`
+          ),
+          business: naturalResponse(
+            "Invert the problem before investing more.",
+            `${continuation}Assume the business failed and identify why: no urgent customer problem, weak distribution, poor economics, or incentives that work against you. Remove the obvious causes of failure before polishing the upside story.`,
+            `What evidence do you have that someone will pay, rather than merely say the idea sounds good?`
+          ),
+          money: naturalResponse(
+            "Compare this with the best realistic alternative use of the money.",
+            `${continuation}Then stress-test the downside and inspect the incentives of anyone urging you to act. A decision that only works under optimistic assumptions has no margin of safety.`,
+            `What is the opportunity cost, and who benefits if you say yes?`
+          ),
+          general: naturalResponse(
+            "Invert it: ask what would make this choice obviously foolish.",
+            `${continuation}Check the incentives, the base rate, the opportunity cost, and the consequences after the immediate result. Eliminate avoidable stupidity before searching for a clever answer.`,
+            `What fact would change your mind?`
+          )
+        }
+      };
+
+      return responses[id][d.topic] || responses[id].general;
+    }
+
+    function continueWithAdvisor(advisorId, responseContent) {
+      if (mode === "board") {
+        const boardThread = threads.board;
+        const responseIndex = boardThread.findIndex(message =>
+          message.type === "advisor-response" &&
+          message.advisorId === advisorId &&
+          message.content === responseContent
+        );
+        const sourceQuestion = [...boardThread.slice(0, responseIndex)]
+          .reverse()
+          .find(message => message.type === "user");
+        const privateThread = threads[advisorId];
+        const handoffKey = `${sourceQuestion?.raw || ""}|${responseContent}`;
+
+        if (!privateThread.some(message => message.handoffKey === handoffKey)) {
+          if (sourceQuestion) {
+            privateThread.push({
+              type: "user",
+              content: sourceQuestion.content,
+              raw: sourceQuestion.raw,
+              handoffKey
+            });
+          }
+          privateThread.push({
+            type: "advisor-response",
+            content: responseContent,
+            name: advisors[advisorId].name,
+            advisorId,
+            handoffKey
+          });
+        }
+      }
+
+      selectAdvisor(advisorId);
+      promptLabel.textContent = `Continue with ${advisors[advisorId].short}`;
+      question.placeholder = `Reply directly to ${advisors[advisorId].short}...`;
+      question.focus();
+    }
+
+    function contextualReply(id, text, thread) {
+      return generateReasonedResponse(id, text, thread);
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (!text || askButton.disabled) {
+        if (!text) question.focus();
+        return;
+      }
+
+      const threadKey = currentThreadKey();
+      const thread = threads[threadKey];
+      const safeText = escapeHtml(text);
+      thread.push({type: "user", content: safeText, raw: text});
+      addMessage("user", safeText);
+      question.value = "";
+      askButton.disabled = true;
+
+      const ids = mode === "board" ? Object.keys(advisors) : [selected];
+      for (const id of ids) {
+        const typing = addTyping();
+        await wait(mode === "board" ? 520 : 750);
+        typing.remove();
+        const advisor = advisors[id];
+        const response = contextualReply(id, text, thread);
+        thread.push({
+          type: "advisor-response",
+          content: response,
+          name: advisor.name,
+          advisorId: id
+        });
+        addMessage("advisor-response", response, advisor.name, true, id);
+      }
+      askButton.disabled = false;
+      updateThreadUI();
+      question.focus();
+    });
+
+    clearThread.addEventListener("click", () => {
+      threads[currentThreadKey()] = [];
+      updateThreadUI();
+      question.focus();
+    });
+
+    question.addEventListener("keydown", event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) form.requestSubmit();
+    });
+  </script>
+</body>
+</html>
